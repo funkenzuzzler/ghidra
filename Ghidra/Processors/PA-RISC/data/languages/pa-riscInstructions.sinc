@@ -1844,6 +1844,10 @@ define pcodeop physicalAddress;
 define pcodeop coherenceIndex;
 :lci RX^SRRB,RT						is opfam=0x1 & sysopshifted=0x4C & m=0 & RX & SRRB & RT & SPCBASE { RT = coherenceIndex(SPCBASE); } # load coherence index
 define pcodeop purgeTLB;
+define pcodeop purgeLocalTLB;
+
+:pdtlb^sysCmplt^",l" RX^SRRB3bit				is opfam=0x1 & sysopshifted=0x58 & RX & SRRB3bit & sysCmplt & m=0 & SPCBASE { purgeLocalTLB(RX, SPCBASE); }
+:pdtlb^sysCmplt^",l" RX^SRRB3bit				is opfam=0x1 & sysopshifted=0x58 & RX & SRRB3bit & sysCmplt & m=1 & SPCBASE & RB { RB = RB + RX; purgeLocalTLB(RX, SPCBASE); }
 :pdtlb^sysCmplt RX^SRRB3bit				is opfam=0x1 & sysopshifted=0x48 & RX & SRRB3bit & sysCmplt & m=0 & SPCBASE { purgeTLB(RX, SPCBASE); }
 :pdtlb^sysCmplt RX^SRRB3bit				is opfam=0x1 & sysopshifted=0x48 & RX & SRRB3bit & sysCmplt & m=1 & SPCBASE & RB { RB = RB + RX; purgeTLB(RX, SPCBASE); }
 
