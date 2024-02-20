@@ -210,6 +210,18 @@ with : phase=1 {
     *[ram]:4 address = 0:4; 
 }
 
+:ldcd^shortDispCmplt^loadClearCC highlse5^SRRB,RT		is opfam=0x03 & subop=5 & one=1 & shortDispCmplt & loadClearCC & highlse5 & SRRB & RT {
+	address:$(ADDRSIZE) = shortDispCmplt;
+	RT =  zext(*:$(REGSIZE) address);
+	*[ram]:8 address = 0:8;
+}
+
+:ldcd^indexedDoublewordAccessCmplt^loadClearCC RX^SRRB,RT 		is opfam=0x03 & subop=5 & zero=0 & indexedDoublewordAccessCmplt & loadClearCC & RX & SRRB & RT {
+	address:$(ADDRSIZE) = indexedDoublewordAccessCmplt;
+	RT =  zext(*[ram]:$(REGSIZE) address);
+	*[ram]:8 address = 0:8;
+}
+
 :stwas^shortDispCmplt^storeCC RR,lse5(RB)				is opfam=0x03 & subop=0xE & one=1 & shortDispCmplt & storeCC & lse5 & RB & RR {
 	addr:$(ADDRSIZE) = shortDispCmplt;
 	*[ram] :4 addr = RR:4; 
