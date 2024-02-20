@@ -652,14 +652,14 @@ with : phase=1 {
 }
 
 # vectored (offset register plus index register) unconditional indirect branch
-:bve^nullifySymForBranch (RB)								is opfam=0x3A & c=0x6 & bit12=1 & RB & BaseTarget & nullifySymForBranch & bit0=0 & n=1 & $(COMMON)
+:bve^nullifySymForBranch (RB) is opfam=0x3A & c=0x6 & bit12=1 & RB & BaseTarget & nullifySymForBranch & bit0=0 & n=1 & $(COMMON)
 {
 	goto [branchIndDest];
 }
 
 
 # vectored (offset register plus index register) unconditional indirect branch
-:bve^nullifyForBranch (RB)									is opfam=0x3A & c=0x6 & bit12=1 & RB & BaseTarget & nullifyForBranch & bit0=0 & n=0 & $(COMMON)
+:bve^nullifyForBranch (RB),is opfam=0x3A & c=0x6 & bit12=1 & RB & BaseTarget & nullifyForBranch & bit0=0 & n=0 & $(COMMON)
 	[
 	  branchEnable = 1;
 	  globalset(inst_next, branchEnable);
@@ -673,25 +673,24 @@ with : phase=1 {
 }
 
 # vectored (offset register plus index register) unconditional indirect branch
-:bve^",l"^nullifySymForBranch (RB)								is opfam=0x3A & c=0x7 & bit12=1 & RB & BaseTarget & nullifySymForBranch & bit0=0 & n=1 & R2dst & $(COMMON)
+:bve^",l"^nullifySymForBranch (RB),rp is opfam=0x3A & c=0x7 & bit12=1 & RB & BaseTarget & nullifySymForBranch & bit0=0 & n=1 & rp & $(COMMON)
 {
-	R2dst = inst_start + 8;
-	goto [branchIndDest];
+	rp = inst_start + 8;
+	call [branchIndDest];
 }
 
-
 # vectored (offset register plus index register) unconditional indirect branch
-:bve^",l"^nullifyForBranch (RB)									is opfam=0x3A & c=0x7 & bit12=1 & RB & BaseTarget & nullifyForBranch & bit0=0 & n=0 & R2dst & $(COMMON)
+:bve^",l"^nullifyForBranch (RB),rp is opfam=0x3A & c=0x7 & bit12=1 & RB & BaseTarget & nullifyForBranch & bit0=0 & n=0 & rp & $(COMMON)
 	[
 	  branchEnable = 1;
 	  globalset(inst_next, branchEnable);
-	  branchType = 4; # unconditional indirect branch
+	  branchType = 5; # unconditional indirect branch
 	  globalset(inst_next, branchType);
 	  branchCouldBeNullified = nullifyEnable;
 	  globalset(inst_next, branchCouldBeNullified);
 	]
 {
-	R2dst = inst_start + 8;
+	rp = inst_start + 8;
 	branchExecuted = 1;
 }
 
