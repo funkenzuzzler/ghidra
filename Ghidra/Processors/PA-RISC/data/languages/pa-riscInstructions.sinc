@@ -1853,6 +1853,8 @@ define pcodeop purgeLocalTLB;
 
 :pitlb^sysCmplt RX^SRRB3bit				is opfam=0x1 & sysopshifted=0x8 & RX & SRRB3bit & sysCmplt & m=0 & SPCBASE { purgeTLB(RX, SPCBASE); }
 :pitlb^sysCmplt RX^SRRB3bit				is opfam=0x1 & sysopshifted=0x8 & RX & SRRB3bit & sysCmplt & m=1 & SPCBASE & RB { RB = RB + RX; purgeTLB(RX, SPCBASE); }
+:pitlb^sysCmplt^",l" RX^SRRB3bit			is opfam=0x1 & sysopshifted=0x18 & RX & SRRB3bit & sysCmplt & m=0 & SPCBASE { purgeLocalTLB(RX, SPCBASE); }
+:pitlb^sysCmplt^",l" RX^SRRB3bit			is opfam=0x1 & sysopshifted=0x18 & RX & SRRB3bit & sysCmplt & m=1 & SPCBASE & RB { RB = RB + RX; purgeLocalTLB(RX, SPCBASE); }
 
 :pdtlbe^sysCmplt RX^SRRB3bit			is opfam=0x1 & sysopshifted=0x49 & RX & SRRB3bit & sysCmplt & m=0 & SPCBASE { purgeTLB(RX, SPCBASE); }
 :pdtlbe^sysCmplt RX^SRRB3bit			is opfam=0x1 & sysopshifted=0x49 & RX & SRRB3bit & sysCmplt & m=1 & SPCBASE & RB { RB = RB + RX; purgeTLB(RX, SPCBASE); }
