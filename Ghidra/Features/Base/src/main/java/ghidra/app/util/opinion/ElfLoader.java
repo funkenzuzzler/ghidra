@@ -99,7 +99,6 @@ public class ElfLoader extends AbstractLibrarySupportLoader {
 	@Override
 	public Collection<LoadSpec> findSupportedLoadSpecs(ByteProvider provider) throws IOException {
 		List<LoadSpec> loadSpecs = new ArrayList<>();
-
 		try {
 			ElfHeader elf = new ElfHeader(provider, null);
 

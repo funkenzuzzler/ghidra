@@ -5,4 +5,8 @@
 		    <constraint primary="15" secondary="0x80214"    processor="PA-RISC"    endian="big"    size="64" />
 		    <constraint primary="15" secondary="0x90214"    processor="PA-RISC"    endian="big"    size="64" />
 	</constraint>
+	<constraint loader="System Object Model (SOM)" compilerSpecID="default">
+		<constraint primary="HPPA"   secondary="0"  processor="PA-RISC"    endian="big"    size="32" />
+		<constraint primary="HPPA64" secondary="0"  processor="PA-RISC"    endian="big"    size="64" />
+	</constraint>
 </opinions>
