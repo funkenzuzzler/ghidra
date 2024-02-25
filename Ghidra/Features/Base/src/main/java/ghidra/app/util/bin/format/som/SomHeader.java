@@ -20,6 +20,7 @@ import java.util.*;
 import java.util.function.Consumer;
 
 import ghidra.app.util.bin.*;
+import ghidra.program.model.address.Address;
 import ghidra.program.model.data.*;
 import ghidra.util.Msg;
 import ghidra.util.exception.AssertException;
@@ -271,6 +272,10 @@ public class SomHeader implements StructConverter {
 			offset += record.getRecordSize();
 			symbols.add(record);
 		}
+	}
+
+	public int getEntry() {
+		return entry_offset & ~3;
 	}
 
 	public void parse() throws IOException {

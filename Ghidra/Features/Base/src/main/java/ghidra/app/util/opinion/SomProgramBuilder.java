@@ -21,6 +21,8 @@ import java.nio.file.AccessMode;
 import java.text.NumberFormat;
 import java.util.*;
 
+import org.apache.commons.lang3.StringUtils;
+
 import ghidra.app.cmd.label.SetLabelPrimaryCmd;
 import ghidra.app.util.*;
 import ghidra.app.util.bin.*;
@@ -71,6 +73,16 @@ class SomProgramBuilder extends MemorySectionResolver {
 		super(program);
 		this.som = som;
 		this.log = log;
+		memory = program.getMemory();
+	}
+	//@Override
+	public void log(String msg) {
+		log.appendMsg(msg);
+	}
+
+	//@Override
+	public void log(Throwable t) {
+		log.appendException(t);
 	}
 
 	private void createFileBytes(ByteProvider byteProvider, TaskMonitor monitor)
@@ -100,7 +112,7 @@ class SomProgramBuilder extends MemorySectionResolver {
 		finally {
 			if (block == null) {
 				Address end = start.addNoWrap(dataLength - 1);
-				Msg.info(this, "Unexpected SOM memory block load conflict when creating '" + name + "' at " +
+				log("Unexpected SOM memory block load conflict when creating '" + name + "' at " +
 					start.toString(true) + "-" + end.toString(true));
 			}
 		}
@@ -119,7 +131,6 @@ class SomProgramBuilder extends MemorySectionResolver {
 
 	private void addSpaceBlocks() throws IOException {
 		for (SomSpaceDictionaryRecord space : som.getSpaces()) {
-			Msg.info(this, space.toString());
 			for (SomSubSpaceDictionaryRecord subspace : space.getSubSpaces()) {
 				if (subspace.subSpaceLength() == 0) {
 					continue;
@@ -142,7 +153,6 @@ class SomProgramBuilder extends MemorySectionResolver {
 								BLOCK_SOURCE_NAME, r, w, x, log);
 					}
 				} catch (AddressOverflowException e) {
-					Msg.info(this, e.getMessage());
 					throw new IOException(e.getMessage());
 				}
 			}
@@ -158,9 +168,62 @@ class SomProgramBuilder extends MemorySectionResolver {
 			try {
 				symbolTable.createLabel(addr, name, SourceType.IMPORTED);
 			} catch (InvalidInputException e) {
-				Msg.error(this,  "failed to add symbol " + name);
+				log("failed to add symbol " + name);
 			}
 		}
+	}
+
+	private Function createOneByteFunction(String name, Address address, boolean isEntry) {
+
+		Function function = null;
+		try {
+			if (isEntry) {
+				program.getSymbolTable().addExternalEntryPoint(address);
+			}
+			if (StringUtils.isEmpty(name)) {
+				name = null;
+			}
+			FunctionManager functionMgr = program.getFunctionManager();
+			function = functionMgr.getFunctionAt(address);
+			if (function == null) {
+				function = functionMgr.createFunction(name, address, new AddressSet(address),
+					SourceType.IMPORTED);
+			}
+			else if (name != null) {
+				SymbolTable symbolTable = program.getSymbolTable();
+				symbolTable.createLabel(address, name, SourceType.IMPORTED);
+			}
+		}
+		catch (Exception e) {
+			log("Error while creating function at " + address + ": " + e.getMessage());
+		}
+		return function;
+	}
+
+	private void createEntryFunction(String name, int addr) {
+
+		Address entryAddress = getDefaultAddressSpace().getTruncatedAddress(addr, true);
+		MemoryBlock block = memory.getBlock(entryAddress);
+		if (block == null || !block.isExecute()) {
+			return;
+		}
+
+		Function function = program.getFunctionManager().getFunctionAt(entryAddress);
+		if (function != null) {
+			program.getSymbolTable().addExternalEntryPoint(entryAddress);
+			return; // symbol-based function already created
+		}
+
+		try {
+			createOneByteFunction(name, entryAddress, true);
+		}
+		catch (Exception e) {
+			log("Could not create symbol at entry point: " + e.getMessage());
+		}
+	}
+
+	private AddressSpace getDefaultAddressSpace() {
+		return program.getAddressFactory().getDefaultAddressSpace();
 	}
 
 	protected void load(TaskMonitor monitor) throws IOException, CancelledException	{
@@ -177,6 +240,7 @@ class SomProgramBuilder extends MemorySectionResolver {
 			createFileBytes(byteProvider, monitor);
 			addSpaceBlocks();
 			addSymbols();
+			createEntryFunction("entry", som.getEntry());
 			success = true;
 		}
 		finally {
