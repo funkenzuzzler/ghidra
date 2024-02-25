@@ -40,7 +40,7 @@ public class SymbolDictionaryRecord {
 			int flags1 = reader.readNextInt();
 			hidden = (flags1 & 0x80000000) != 0;
 			secondary_def = (flags1 & 0x40000000) != 0;
-			symbol_type = (flags1 >> 30) & 0x3f;
+			symbol_type = (flags1 >> 24) & 0x3f;
 			symbol_scope = (flags1 >> 24) & 0x0f;
 			check_level = (flags1 >> 20) & 0x07;
 			must_qualify = (flags1 & 0x00020000) != 0;
@@ -69,6 +69,21 @@ public class SymbolDictionaryRecord {
 
 	public int getValue() {
 		return symbol_value;
+	}
+
+	public int getType() {
+		return symbol_type;
+	}
+
+	public boolean isEntry() {
+		switch(symbol_type) {
+		case 4:
+		case 5:
+		case 6:
+			return true;
+		default:
+			return false;
+		}
 	}
 
 	public String toString() {

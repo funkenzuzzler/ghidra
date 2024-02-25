@@ -167,6 +167,8 @@ class SomProgramBuilder extends MemorySectionResolver {
 			SymbolTable symbolTable = program.getSymbolTable();
 			try {
 				symbolTable.createLabel(addr, name, SourceType.IMPORTED);
+				if (symbol.isEntry())
+					program.getSymbolTable().addExternalEntryPoint(addr);
 			} catch (InvalidInputException e) {
 				log("failed to add symbol " + name);
 			}
