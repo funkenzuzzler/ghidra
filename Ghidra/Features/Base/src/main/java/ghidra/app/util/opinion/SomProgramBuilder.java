@@ -162,7 +162,7 @@ class SomProgramBuilder extends MemorySectionResolver {
 	private void addSymbols() {
 		for (SymbolDictionaryRecord symbol: som.getSymbols()) {
 			int value = symbol.getValue();
-			Address addr = program.getAddressFactory().getDefaultAddressSpace().getAddress(value);
+			Address addr = program.getAddressFactory().getDefaultAddressSpace().getAddress(value & ~3);
 			String name = symbol.getName();
 			SymbolTable symbolTable = program.getSymbolTable();
 			try {
