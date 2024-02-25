@@ -43,7 +43,7 @@ public class SomSubSpaceDictionaryRecord {
 			dup_common =       (flags & 0x00800000) != 0;
 			is_common =        (flags & 0x00400000) != 0;
 			is_loadable =      (flags & 0x00200000) != 0;
-			quadrant =         (flags >> 20) & 3;
+			quadrant =         (flags >> 19) & 3;
 			initially_frozen = (flags & 0x00040000) != 0;
 			is_first         = (flags & 0x00020000) != 0;
 			code_only        = (flags & 0x00010000) != 0;
