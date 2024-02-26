@@ -159,16 +159,70 @@ class SomProgramBuilder extends MemorySectionResolver {
 		}
 	}
 
+	private String getEscapedSymbolName(String name) {
+		// Do not preclude use of UTF8 strings
+		StringBuilder escapedBuf = new StringBuilder();
+		name.codePoints().forEach(cp -> {
+			if (cp < 0x20) {
+				// Format as ^Control character for consistency with readelf
+				cp += 0x40; // get ASCII control character, starts with ^@
+				escapedBuf.append('^');
+				escapedBuf.appendCodePoint(cp);
+			}
+			else if (cp == 0x7F) {
+				// Format as ^? character for consistency with readelf
+				escapedBuf.append("^?");
+			}
+			else {
+				// Assume valid code point
+				escapedBuf.appendCodePoint(cp);
+			}
+		});
+		return escapedBuf.toString();
+	}
+
 	private void addSymbols() {
 		for (SymbolDictionaryRecord symbol: som.getSymbols()) {
 			int value = symbol.getValue();
 			Address addr = program.getAddressFactory().getDefaultAddressSpace().getAddress(value & ~3);
 			String name = symbol.getName();
 			SymbolTable symbolTable = program.getSymbolTable();
+
+			if (SymbolUtilities.containsInvalidChars(name)) {
+				String escapedName = getEscapedSymbolName(name);
+				log("Unsupported symbol name has been escaped: \"" + escapedName + "\"");
+				name = escapedName;
+			}
+
 			try {
-				symbolTable.createLabel(addr, name, SourceType.IMPORTED);
-				if (symbol.isEntry())
+				switch (symbol.getType()) {
+				case SymbolDictionaryRecord.SYMBOL_TYPE_ABSOLUTE:
+					try {
+						program.getEquateTable().createEquate(name, addr.getOffset());
+					} catch(DuplicateNameException e) {
+						// ignore
+					}
+					break;
+				case SymbolDictionaryRecord.SYMBOL_TYPE_CODE:
+				case SymbolDictionaryRecord.SYMBOL_TYPE_DATA:
+				case SymbolDictionaryRecord.SYMBOL_TYPE_PLABEL:
+				case SymbolDictionaryRecord.SYMBOL_TYPE_MILLICODE:
+					symbolTable.createLabel(addr, name, SourceType.IMPORTED);
+					break;
+				case SymbolDictionaryRecord.SYMBOL_TYPE_ENTRY:
+				case SymbolDictionaryRecord.SYMBOL_TYPE_PRI_PROG:
+				case SymbolDictionaryRecord.SYMBOL_TYPE_SEC_PROG:
+				case SymbolDictionaryRecord.SYMBOL_TYPE_STUB:
+					symbolTable.createLabel(addr, name, SourceType.IMPORTED);
 					program.getSymbolTable().addExternalEntryPoint(addr);
+					Function existingFunction = program.getFunctionManager().getFunctionAt(addr);
+					if (existingFunction == null) {
+						createOneByteFunction(null, addr, false);
+					}
+					break;
+				default:
+					break;
+				}
 			} catch (InvalidInputException e) {
 				log("failed to add symbol " + name);
 			}
@@ -176,8 +230,8 @@ class SomProgramBuilder extends MemorySectionResolver {
 	}
 
 	private Function createOneByteFunction(String name, Address address, boolean isEntry) {
-
 		Function function = null;
+
 		try {
 			if (isEntry) {
 				program.getSymbolTable().addExternalEntryPoint(address);

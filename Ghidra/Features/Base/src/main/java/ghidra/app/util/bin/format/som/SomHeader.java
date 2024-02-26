@@ -265,12 +265,13 @@ public class SomHeader implements StructConverter {
 
 	private void getSymbolDictionaries() throws SomException {
 		symbols = new ArrayList<SymbolDictionaryRecord>();
-		int offset = getSymbolLocation();
-		int count = getSymbolSize();
-		for (int i = 0; i < count; i++) {
-			SymbolDictionaryRecord record = new SymbolDictionaryRecord(this, offset);
-			offset += record.getRecordSize();
+		int start = getSymbolLocation();
+		int count = getSymbolSize() * 20;
+
+		for (int pos = start; pos < start + count;) {
+			SymbolDictionaryRecord record = new SymbolDictionaryRecord(this, pos);
 			symbols.add(record);
+			pos += record.getRecordSize();
 		}
 	}
 
@@ -286,8 +287,8 @@ public class SomHeader implements StructConverter {
 			return;
 		}
 		try {
-		getSpaceDictionaries();
-		getSymbolDictionaries();
+			getSpaceDictionaries();
+			getSymbolDictionaries();
 		} catch(SomException e) {
 			throw new IOException(e.getMessage());
 		}
