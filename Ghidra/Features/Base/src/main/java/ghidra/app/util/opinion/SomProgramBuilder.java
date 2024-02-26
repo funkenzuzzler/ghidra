@@ -132,7 +132,7 @@ class SomProgramBuilder extends MemorySectionResolver {
 	private void addSpaceBlocks() throws IOException {
 		for (SomSpaceDictionaryRecord space : som.getSpaces()) {
 			for (SomSubSpaceDictionaryRecord subspace : space.getSubSpaces()) {
-				if (subspace.subSpaceLength() == 0) {
+				if (subspace.subSpaceLength() == 0 || !subspace.isLoadable()) {
 					continue;
 				}
 				int start = subspace.subSpaceStart();
