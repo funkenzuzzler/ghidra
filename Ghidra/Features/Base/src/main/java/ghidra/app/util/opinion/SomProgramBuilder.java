@@ -136,7 +136,7 @@ class SomProgramBuilder extends MemorySectionResolver {
 					continue;
 				}
 				int start = subspace.subSpaceStart();
-				int len = subspace.subSpaceStart();
+				int len = subspace.subSpaceLength();
 				int fileoffset = subspace.initializationOffset();
 				int filelen = subspace.initializationLength();
 				String name = subspace.getName();
