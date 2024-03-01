@@ -199,12 +199,12 @@ with : phase=1 {
 	*[ram]:1 addr = RR:1; 
 }
 
-:ldwas^shortDispCmplt^loadCC highlse5(RB),RT			is opfam=0x03 & subop=6 & one=1 & shortDispCmplt & loadCC & highlse5 & RB & RT {
+:ldwa^",s"^shortDispCmplt^loadCC highlse5(RB),RT			is opfam=0x03 & subop=6 & one=1 & shortDispCmplt & loadCC & highlse5 & RB & RT {
 	addr:$(ADDRSIZE) = shortDispCmplt;
     RT =  zext(*[ram]:4 addr) ;
 }
 
-:ldcws^shortDispCmplt^loadClearCC highlse5^SRRB,RT		is opfam=0x03 & subop=7 & one=1 & shortDispCmplt & loadClearCC & highlse5 & SRRB & RT {
+:ldcw^",s"^shortDispCmplt^loadClearCC highlse5^SRRB,RT		is opfam=0x03 & subop=7 & one=1 & shortDispCmplt & loadClearCC & highlse5 & SRRB & RT {
 	address:$(ADDRSIZE) = shortDispCmplt;  
     RT =  zext(*:4 address);
     *[ram]:4 address = 0:4; 
