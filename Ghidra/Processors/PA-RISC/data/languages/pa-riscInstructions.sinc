@@ -1659,7 +1659,7 @@ define pcodeop trap;
 }
 
 # DEPD,Z constant version (ZDEP) (64 bit)
-:depd^",z"^SEDCondSymW R1,shiftCW,shiftCLenW12,R2dst    is opfam=0x3c & bit8=0 & shiftCW & R2 & R2dst & shiftCLenW12 & R1 & DepCondNullifyW & SEDCondSymW & cpW {
+:depd^",z"^SEDCondSymW R1,shiftCW,shiftCLenW12,R2dst    is opfam=0x3c & nz=0 & shiftCW & R2 & R2dst & shiftCLenW12 & R1 & DepCondNullifyW & SEDCondSymW & cpW {
         mask:$(REGSIZE) = 0xffffffffffffffff >> (64-shiftCLenW12);
         local value = R1 & mask;
         value = value << cpW;
