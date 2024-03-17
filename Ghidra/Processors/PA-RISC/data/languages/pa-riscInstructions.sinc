@@ -228,7 +228,7 @@ with : phase=1 {
 }
 
 # This is the "begin" version for big endian. I am not doing the little endian version.
-:stbys^storeBytesShortCmplt^storeCC RR,lse5^SRRB 		is opfam=0x03 & subop=0xC & one=1 & storeBytesShortCmplt & storeCC & lse5 & SRRB & RR & u=0 {
+:stby^storeBytesShortCmplt^storeCC RR,lse5^SRRB 		is opfam=0x03 & subop=0xC & one=1 & storeBytesShortCmplt & storeCC & lse5 & SRRB & RR & u=0 {
 	# get the address, which is most likely not word aligned
 	addr:$(ADDRSIZE) = storeBytesShortCmplt;
 	# figure out how many bytes need to be written
@@ -248,7 +248,7 @@ with : phase=1 {
 }
 
 # This is the "end" version for big endian. I am not doing the little endian version.
-:stbys^storeBytesShortCmplt^storeCC RR,lse5^SRRB 		is opfam=0x03 & subop=0xC & one=1 & storeBytesShortCmplt & storeCC & lse5 & SRRB & RR & u=1 {
+:stby^storeBytesShortCmplt^storeCC RR,lse5^SRRB 		is opfam=0x03 & subop=0xC & one=1 & storeBytesShortCmplt & storeCC & lse5 & SRRB & RR & u=1 {
 	# get the address, which is most likely not word aligned
 	addr:$(ADDRSIZE) = storeBytesShortCmplt;
 	# figure out how many bytes need to be written
@@ -259,6 +259,49 @@ with : phase=1 {
 	local finalAddr = addr + numBytes;
 	# copy the contents of RR
 	data:$(REGSIZE) = RR >> ((4 - numBytes) * 8);
+
+	# use a for loop to write out the 1,2,3, or 4 bytes
+	<LOOP>
+	if (addr == finalAddr) goto <DONE>;
+	*[ram]:1 addr = data:1;
+	data = data >> 8;
+	addr = addr + 1;
+	goto <LOOP>;
+	<DONE>
+}
+
+# This is the "begin" version for big endian. I am not doing the little endian version.
+:stdby^storeBytesShortCmplt^storeCC RR,lse5^SRRB 		is opfam=0x03 & subop=0xD & one=1 & storeBytesShortCmplt & storeCC & lse5 & SRRB & RR & u=0 {
+	# get the address, which is most likely not word aligned
+	addr:$(ADDRSIZE) = storeBytesShortCmplt;
+	# figure out how many bytes need to be written
+	local numBytes = 8 - (addr & 0x7);
+	# this is the address where we stop (one byte past the last address to which we write)
+	local finalAddr = addr + numBytes;
+	# copy the contents of RR
+	data:$(REGSIZE) = RR >> ((8 - numBytes) * 8);
+	# use a for loop to write out the 1,2,3, or 4 bytes
+	<LOOP>
+	if (addr == finalAddr) goto <DONE>;
+	*[ram]:1 addr = data:1;
+	data = data >> 8;
+	addr = addr + 1;
+	goto <LOOP>;
+	<DONE>
+}
+
+# This is the "end" version for big endian. I am not doing the little endian version.
+:stdby^storeBytesShortCmplt^storeCC RR,lse5^SRRB 		is opfam=0x03 & subop=0xD & one=1 & storeBytesShortCmplt & storeCC & lse5 & SRRB & RR & u=1 {
+	# get the address, which is most likely not word aligned
+	addr:$(ADDRSIZE) = storeBytesShortCmplt;
+	# figure out how many bytes need to be written
+	local numBytes = (addr & 0x7);
+	# now make a word aligned address
+	addr = addr & 0x7;
+	# this is the address where we stop (one byte past the last address to which we write)
+	local finalAddr = addr + numBytes;
+	# copy the contents of RR
+	data:$(REGSIZE) = RR >> ((8 - numBytes) * 8);
 
 	# use a for loop to write out the 1,2,3, or 4 bytes
 	<LOOP>
