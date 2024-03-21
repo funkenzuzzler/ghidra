@@ -242,6 +242,7 @@ define token instr(32)
     ldcwcc		= (10,11)
     c1			= (10,11) dec
     se			= (10,11)
+    e1			= (10,11)
     bit10		= (10,10)
     nz			= (10,10)
     sopim17		= (9,25)
@@ -254,8 +255,10 @@ define token instr(32)
     fpx			= (8,8)
     cl8			= (8,8) dec
     shlop		= (8,11)
+    e2			= (8,8)
     bits78		= (7,8)
     fpr2x		= (7,7)
+    op			= (6,11)
     fpra		= (6,10)
     fusedra		= (6,10)
     ext4		= (6,9)
@@ -263,12 +266,13 @@ define token instr(32)
     subop		= (6,9)
     sysopshifted	= (6,13)
     sysopshiftedshort	= (6,12)
-    op			= (6,11)
+    
     hshsa		= (6,9) dec
     sfu			= (6,8)
     fp0czero		= (6,8)
     fptx		= (6,6)
     bit6		= (6,6)
+    e3			= (6,7)
     sa			= (6,7)
     c3			= (6,7) dec
     sysop		= (5,12)
@@ -398,7 +402,7 @@ attach names [ RegUnitCondSym ] [
 ];
 
 attach names [ RegUnitCondSymW ] [
-	",*" _ ",*sbz" ",*shz" ",*sdc" _ ",*sbc" ",*shc"
+	",*" ",*swz" ",*sbz" ",*shz" ",*sdc" "*swc" ",*sbc" ",*shc"
 ];
 
 attach names [ InvUnitCondSym ] [
@@ -406,7 +410,7 @@ attach names [ InvUnitCondSym ] [
 ];
 
 attach names [ InvUnitCondSymW ] [
-	",*" _ ",*nbz" ",*nhz" ",*ndc" _ ",*nbc" ",*nhc"
+	",*" ",*nwz" ",*nbz" ",*nhz" ",*ndc" ",*nwc" ",*nbc" ",*nhc"
 ];
 
 attach names [ RegLogicCondSym ] [
@@ -1710,10 +1714,10 @@ UnitCondNullify: is UnitCond [ nullifyEnable = 1; globalset(inst_next, nullifyEn
 	nullifyNextCond = UnitCond;
 }
 
-UnitCondSym: RegUnitCondSym is RegUnitCondSym & fv=0 & m=0 { }
-UnitCondSym: InvUnitCondSym is InvUnitCondSym & fv=1 & m=0 { }
-UnitCondSym: RegUnitCondSymW is RegUnitCondSymW & fv=0 & m=1 { }
-UnitCondSym: InvUnitCondSymW is InvUnitCondSymW & fv=1 & m=1 { }
+UnitCondSym: RegUnitCondSym is RegUnitCondSym & fv=0 & d=0 { }
+UnitCondSym: InvUnitCondSym is InvUnitCondSym & fv=1 & d=0 { }
+UnitCondSym: RegUnitCondSymW is RegUnitCondSymW & fv=0 & d=1 { }
+UnitCondSym: InvUnitCondSymW is InvUnitCondSymW & fv=1 & d=1 { }
 
 
 #

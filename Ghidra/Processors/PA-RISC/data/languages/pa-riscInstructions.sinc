@@ -1150,19 +1150,13 @@ define pcodeop trap;
 	build AddCondNullify;
 }
 
-:sub^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x10 & m=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
+:sub^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x10 & d=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
 	pswCB = ! (R1 < R2);
 	RT = R1 - R2;
 	build CSCondNullify;
 }
 
-:sub^CSCondSymW R1,R2,RT	is opfam=0x02 & op=0x10 & m=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
-	pswCB = ! (R1 < R2);
-	RT = R1 - R2;
-	build CSCondNullifyW;
-}
-
-:sub",o"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x30 & m=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
+:sub^",tsv"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x30 & d=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
 	if (sborrow(R1,R2)) goto <TRAP>;
 	pswCB = ! (R1 < R2);
 	RT = R1 - R2;
@@ -1173,34 +1167,14 @@ define pcodeop trap;
 	<DONE>
 }
 
-:sub",o"^CSCondSymW R1,R2,RT	is opfam=0x02 & op=0x30 & m=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
-	if (sborrow(R1,R2)) goto <TRAP>;
-	pswCB = ! (R1 < R2);
-	RT = R1 - R2;
-	build CSCondNullifyW;
-	goto <DONE>;
-	<TRAP>
-	trap();
-	<DONE>
-}
-
-
-:sub",b"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x14 & m=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
+:sub^",b"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x14 & d=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
 	right:$(REGSIZE) = ~R2 + zext(pswCB);
 	pswCB =  ! (R1 < right); #! carry(R1, right);
 	RT = R1 + right;
 	build CSCondNullify;
 }
 
-:sub",b"^CSCondSymW R1,R2,RT	is opfam=0x02 & op=0x14 & m=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
-	right:$(REGSIZE) = ~R2 + zext(pswCB);
-	pswCB =  ! (R1 < right); #! carry(R1, right);
-	RT = R1 + right;
-	build CSCondNullifyW;
-}
-
-
-:sub",bo"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x34 & m=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
+:sub^",b,tsv"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x34 & d=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
 	right:$(REGSIZE) = ~R2 + zext(pswCB);
 	if (sborrow(R1,right)) goto <TRAP>;
 	pswCB =  ! (R1 < right);
@@ -1212,7 +1186,56 @@ define pcodeop trap;
 	<DONE>
 }
 
-:sub",bo"^CSCondSymW R1,R2,RT	is opfam=0x02 & op=0x34 & m=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
+# subtract and trap on condition
+# this instruction does not have a nullify form
+:sub^",tc"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x13 & d=0 & R1 & R2 & RT & CSCondSym & CSCond {
+	pswCB = ! (R1 < R2);
+	RT = R1 - R2;
+	build CSCond;
+	if (CSCond) goto <TRAP>;
+	goto <DONE>;
+	<TRAP>
+	trap();
+	<DONE>
+}
+
+:sub^",tsv,tc"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x33 & m=0 & R1 & R2 & RT & CSCondSym & CSCond {
+	if (sborrow(R1,R2)) goto <TRAP>;
+	pswCB = ! (R1<R2);
+	RT = R1 - R2;
+	build CSCond;
+	if (CSCond) goto <TRAP>;
+	goto <DONE>;
+	<TRAP>
+	trap();
+	<DONE>
+}
+
+:sub^CSCondSymW R1,R2,RT	is opfam=0x02 & op=0x10 & d=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
+	pswCB = ! (R1 < R2);
+	RT = R1 - R2;
+	build CSCondNullifyW;
+}
+
+:sub^",tsv"^CSCondSymW R1,R2,RT	is opfam=0x02 & e3=0 & e2=0 & e1=3 & d=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
+	if (sborrow(R1,R2)) goto <TRAP>;
+	pswCB = ! (R1 < R2);
+	RT = R1 - R2;
+	build CSCondNullifyW;
+	goto <DONE>;
+	<TRAP>
+	trap();
+	<DONE>
+}
+
+:sub^",db"^CSCondSymW R1,R2,RT	is opfam=0x02 & e3=0 & e2=1 & e1=1 & d=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
+	right:$(REGSIZE) = ~R2 + zext(pswCB);
+	pswCB =  ! (R1 < right); #! carry(R1, right);
+	RT = R1 + right;
+	build CSCondNullifyW;
+}
+
+:sub^",db,tsv"^CSCondSymW R1,R2,RT	is opfam=0x02 & e3=0 & e2=1 & e1=3 & d=1 & R1 & R2 & RT & CSCondSymW & CSCondNullifyW {
 	right:$(REGSIZE) = ~R2 + zext(pswCB);
 	if (sborrow(R1,right)) goto <TRAP>;
 	pswCB =  ! (R1 < right);
@@ -1224,23 +1247,9 @@ define pcodeop trap;
 	<DONE>
 }
 
-
 # subtract and trap on condition
 # this instruction does not have a nullify form
-:sub",t"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x13 & m=0 & R1 & R2 & RT & CSCondSym & CSCond {
-	pswCB = ! (R1 < R2);
-	RT = R1 - R2;
-	build CSCond;
-	if (CSCond) goto <TRAP>;
-	goto <DONE>;
-	<TRAP>
-	trap();
-	<DONE>
-}
-
-# subtract and trap on condition
-# this instruction does not have a nullify form
-:sub",t"^CSCondSymW R1,R2,RT	is opfam=0x02 & op=0x13 & m=1 & R1 & R2 & RT & CSCondSymW & CSCondW {
+:sub^",tc"^CSCondSymW R1,R2,RT	is opfam=0x02 & e3=3 & e2=0 & e1=1 & d=1 & R1 & R2 & RT & CSCondSymW & CSCondW {
 	pswCB = ! (R1 < R2);
 	RT = R1 - R2;
 	build CSCondW;
@@ -1251,19 +1260,8 @@ define pcodeop trap;
 	<DONE>
 }
 
-:sub",to"^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x33 & m=0 & R1 & R2 & RT & CSCondSym & CSCond {
-	if (sborrow(R1,R2)) goto <TRAP>;
-	pswCB = ! (R1<R2);
-	RT = R1 - R2;
-	build CSCond;
-	if (CSCond) goto <TRAP>;
-	goto <DONE>;
-	<TRAP>
-	trap();
-	<DONE>
-}
 
-:sub",to"^CSCondSymW R1,R2,RT	is opfam=0x02 & op=0x33 & m=1 & R1 & R2 & RT & CSCondSymW & CSCondW {
+:sub^",tsv,tc"^CSCondSymW R1,R2,RT	is opfam=0x02 & e3=3 & e2=0 & e1=3 & d=1 & R1 & R2 & RT & CSCondSymW & CSCondW {
 	if (sborrow(R1,R2)) goto <TRAP>;
 	pswCB = ! (R1<R2);
 	RT = R1 - R2;
@@ -1274,7 +1272,6 @@ define pcodeop trap;
 	trap();
 	<DONE>
 }
-
 
 # R1 is partial remainder, R2 is denominator, RT is updated partial remainder
 :ds^CSCondSym R1,R2,RT	is opfam=0x02 & op=0x11 & m=0 & R1 & R2 & RT & CSCondSym & CSCondNullify {
