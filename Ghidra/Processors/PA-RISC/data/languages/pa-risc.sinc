@@ -152,6 +152,7 @@ define context contextreg
 
 define token instr(32)
     opfam		= (26,31)
+    diagreg		= (21,25)
     cr			= (21,25)
     crname2		= (21,25)
     freg2		= (21,25)
@@ -275,6 +276,7 @@ define token instr(32)
     e3			= (6,7)
     sa			= (6,7)
     c3			= (6,7) dec
+    diagcode		= (5,13)
     sysop		= (5,12)
     i2			= (5,11)
     bits59		= (5,9)
@@ -369,6 +371,14 @@ attach names [ crname2 crname1 crnamet ] [
 	PID1 PID2 CCR SAR PID3 PID4 IVA EIEM
 	ITMR IIASQ IIAOQ IIR ISR IOR IPSW EIRR
 	TMP0 TMP1 TMP2 TMP3 TMP4 TMP5 TMP6 TMP7 
+];
+
+# diag registers
+attach names [diagreg] [
+	"dr0"  "dr1"  "dr2"  "dr3"  "dr4"  "dr5"  "dr6"  "dr7"
+	"dr8"  "dr9"  "dr10" "dr11" "dr12" "dr13" "dr14" "dr15"
+	"dr16" "dr17" "dr18" "dr19" "dr20" "dr21" "dr22" "dr23"
+	"dr24" "dr25" "dr26" "dr27" "dr28" "dr29" "dr30" "dr31"
 ];
 
 attach names [ ldcc ] [
@@ -1022,6 +1032,7 @@ R2: reg2 is reg2 { export reg2; }
 R2dst: reg2 is reg2 { export reg2; }
 
 RT:	t is t { export t; }
+DiagReg:	diagreg is diagreg { export diagreg; }
 
 RB: b is b & b=0 { export 0:$(REGSIZE); }
 RB: b is b  { export b; }
@@ -1961,6 +1972,7 @@ indexedDoublewordAccessCmplt: ",sm" is u=1 & m=1 & RX & RB & SPCBASE { off:$(ADD
 # Table 5-12 on Page 5-24
 # these are for loads, e.g.  ldws
 shortDispCmplt: is m=0 & highlse5 & SPCBASE { off:$(ADDRSIZE) = SPCBASE + sext(highlse5); export off; } # no modification
+shortDispCmplt: ",o" is u=0 & m=1 & RB & RX & SPCBASE & highIm5less16=0 & bit16=0 { off:$(ADDRSIZE) = SPCBASE; export off; } # modify after
 shortDispCmplt: ",ma" is u=0 & m=1 & RB & RX & SPCBASE & highlse5 { off:$(ADDRSIZE) = SPCBASE; RB = RB + sext(highlse5); export off; } # modify after
 shortDispCmplt: ",mb" is u=1 & m=1 & RB & RX & SPCBASE & highlse5 { local lse = sext(highlse5); off:$(ADDRSIZE) = SPCBASE + sext(lse); RB = RB + lse; export off; } # modify before
 

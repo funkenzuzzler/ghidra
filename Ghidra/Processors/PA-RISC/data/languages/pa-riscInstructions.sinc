@@ -1349,7 +1349,7 @@ define pcodeop trap;
 	
 }
 
-:uaddcmt^UnitCondSym R1,R2,RT	is opfam=0x02 & op=0x27 & R1 & R2 & RT & UnitCond & UnitCondSym {
+:uaddcm^",tc"^UnitCondSym R1,R2,RT	is opfam=0x02 & op=0x27 & R1 & R2 & RT & UnitCond & UnitCondSym {
 	if (UnitCond) goto <TRAP>;
 	RT = R1 + ~R2;
 	goto <DONE>;
@@ -1928,7 +1928,10 @@ define pcodeop purgeCache;
 :fice^indexedWordAccessCmplt RX(SR3bit,RB) 	is opfam=0x1 & sysopshiftedshort=0x0B & indexedWordAccessCmplt & RX & SR3bit & RB & m=1 { purgeCache(SR3bit, RB, RX); RB = RB + RX; }
 
 define pcodeop diag;
-:diag im26								is opfam=0x05 & im26 { diag(im26:4); }
+:diag diagreg,RX,diagcode,t is opfam=0x05 & diagreg & RT & RX & diagcode & t { diag(); }
+:mtdiag RX,diagreg is opfam=0x05 & diagreg & RT & RX & diagcode=0xc2 { diag(); }
+:mfdiag diagreg,RT is opfam=0x05 & diagreg & RT & RX & diagcode=0x45 { diag(); }
+
 
 #################################################
 # Coprocessor and Special Function Instructions
