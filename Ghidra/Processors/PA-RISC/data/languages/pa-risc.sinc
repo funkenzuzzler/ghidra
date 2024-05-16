@@ -395,16 +395,15 @@ attach names [ ldcwcc ] [
 
 # Table 5-7
 attach names [ BBCondSym ] [
-	"" "" ",<" ",*<" "" "" ",>=" ",*>="
+	"" "" ",&lt;" ",*&lt;" "" "" ",&gt;=" ",*&gt;="
 ];
 
 attach names [ SEDCondSym ] [
-	"" ",=" ",<;" ",od" ",tr" ",<<" ",<=" ",ev"
+	"" ",=" ",&lt;" ",od" ",tr" ",&lt;&gt;" ",&gt;=" ",ev"
 ];
 
 attach names [ SEDCondSymW ] [
 	",*" ",*=" ",*&lt;" ",*od" ",*tr" ",*&lt;&gt;" ",*&gt;=" ",*ev"
->>>>>>> 0e1ad0663a (Ghidra/Processors/PA-RISC/)
 ];
 
 attach names [ RegUnitCondSym ] [
@@ -424,56 +423,56 @@ attach names [ InvUnitCondSymW ] [
 ];
 
 attach names [ RegLogicCondSym ] [
-	"" ",=" ",<" ",<=" _ _ _ ",od"
+	"" ",=" ",&lt;" ",&lt;=" _ _ _ ",od"
 ];
 
 attach names [ RegLogicCondSymW ] [
-	",*" ",*=" ",*<" ",*<=" _ _ _ ",*od"
+	",*" ",*=" ",*&lt;" ",*&lt;=" _ _ _ ",*od"
 ];
 
 attach names [ InvLogicCondSym ] [
-	"" ",<>" ",>=" ",>" _ _ _ ",ev"
+	"" ",&lt;&gt;" ",&gt;=" ",&gt;" _ _ _ ",ev"
 ];
 
 attach names [ InvLogicCondSymW ] [
-	",*" ",*<<" ",*>>=" ",*>" _ _ _ ",*ev"
+	",*" ",*&lt;&gt;" ",*&gt;=" ",*&gt;" _ _ _ ",*ev"
 ];
 
 # Table 5-4
 attach names [ RegAddCondSym ] [
-	"" ",=" ",<" ",<=" ",nuv" ",znv" ",sv" ",od"
+	"" ",=" ",&lt;" ",&lt;=" ",nuv" ",znv" ",sv" ",od"
 ];
 
 attach names [ RegAddCondSymW ] [
-	",*" ",*=" ",*<" ",*<=" ",*nuv" ",*znv" ",*sv" ",*od"
+	",*" ",*=" ",*&lt;" ",*&lt;=" ",*nuv" ",*znv" ",*sv" ",*od"
 ];
 
 attach names [ InvAddCondSym ] [
-	"" ",<>" ",>=" ",>" ",uv" ",vnz" ",nsv" ",ev"
+	"" ",&lt;&gt;" ",&gt;=" ",&gt;" ",uv" ",vnz" ",nsv" ",ev"
 ];
 
 attach names [ InvAddCondSymW ] [
-	",*tr" ",*<>" ",*>=" ",*>" ",*uv" ",*vnz" ",*nsv" ",*ev"
+	",*tr" ",*&lt;&gt;" ",*&gt;=" ",*&gt;" ",*uv" ",*vnz" ",*nsv" ",*ev"
 ];
 
 attach names [ RegCSCondSym ] [
-	"" ",=" ",<" ",<=" ",<<" ",<<=" ",sv" ",od"
+	"" ",=" ",&lt;" ",&lt;=" ",&lt;&lt;" ",&lt;&lt;=" ",sv" ",od"
 ];
 
 attach names [ RegCSCondSymW ] [
-	",*" ",*=" ",*<" ",*<=" ",*<<" ",*<<=" ",*sv" ",*od"
+	",*" ",*=" ",*&lt;" ",*&lt;=" ",*&lt;&lt;" ",*&lt;&lt;=" ",*sv" ",*od"
 ];
 
 attach names [ InvCSCondSym ] [
-	"" ",<>" ",>=" ",>" ",>>=" ",>>" ",nsv" ",ev"
+	"" ",&lt;&gt;" ",&gt;=" ",&gt;" ",&gt;&gt;=" ",&gt;&gt;" ",nsv" ",ev"
 ];
 
 attach names [ InvCSCondSymW ] [
-	",*" ",*<>" ",*>=" ",*>" ",*>>=" ",*>>" ",*nsv" ",*ev"
+	",*" ",*&lt;&gt;" ",*&gt;=" ",*&gt;" ",*&gt;&gt;=" ",*&gt;&gt;" ",*nsv" ",*ev"
 ];
 
 attach names [ CMPIBCondSym ] [
-	",*<<" ",*=" ",*<" ",*<=" ",*>>=" ",*<>" ",*>=" ",*>"
+	",*&lt;&lt;" ",*=" ",*&lt;" ",*&lt;=" ",*&gt;&gt;=" ",*&lt;&gt;" ",*&gt;=" ",*&gt;"
 ];
 
 # the different tests used by the FTEST instruction
